@@ -1,6 +1,8 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import Link from 'next/link';
+import { X } from 'lucide-react';
 
 export default function PublicFooter({ settings, quickLinks = [] }) {
   const [form, setForm] = useState({
@@ -13,6 +15,25 @@ export default function PublicFooter({ settings, quickLinks = [] }) {
   const [submitting, setSubmitting] = useState(false);
   const [statusMsg, setStatusMsg] = useState('');
   const [mascotOpen, setMascotOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!mascotOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setMascotOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [mascotOpen]);
 
   async function handleEnquirySubmit(e, source = 'footer') {
     e.preventDefault();
@@ -360,72 +381,236 @@ export default function PublicFooter({ settings, quickLinks = [] }) {
       </a>
 
       {/* Mascot Enquiry Modal */}
-      {mascotOpen && (
-        <div
-          className="modal fade show d-block cal-modal"
-          style={{ backgroundColor: 'rgba(0,0,0,0.6)', zIndex: 10000 }}
-        >
-          <div className="modal-dialog modal-dialog-centered">
-            <div className="modal-content">
-              <div className="modal-body position-relative p-4">
+      {mounted &&
+        mascotOpen &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="mascot-modal-title"
+            onClick={() => setMascotOpen(false)}
+            style={{
+              position: 'fixed',
+              inset: 0,
+              backgroundColor: 'rgba(15, 23, 42, 0.65)',
+              backdropFilter: 'blur(3px)',
+              zIndex: 2147483647,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: '16px',
+              overflowY: 'auto',
+            }}
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              style={{
+                width: '100%',
+                maxWidth: '480px',
+                backgroundColor: '#ffffff',
+                borderRadius: '14px',
+                boxShadow: '0 24px 60px rgba(0, 0, 0, 0.3)',
+                overflow: 'hidden',
+                maxHeight: '90vh',
+                display: 'flex',
+                flexDirection: 'column',
+              }}
+            >
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '12px',
+                  padding: '16px 22px',
+                  borderBottom: '1px solid #e5e7eb',
+                  backgroundColor: '#fafafa',
+                }}
+              >
+                <div>
+                  <p
+                    style={{
+                      margin: '0 0 2px',
+                      fontSize: '11px',
+                      fontWeight: 700,
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.06em',
+                      color: '#dd2b1c',
+                    }}
+                  >
+                    Quick Enquiry
+                  </p>
+                  <h5
+                    id="mascot-modal-title"
+                    style={{
+                      margin: 0,
+                      fontSize: '18px',
+                      fontWeight: 700,
+                      color: '#111827',
+                    }}
+                  >
+                    Enquire Now
+                  </h5>
+                </div>
                 <button
                   type="button"
-                  className="btn-close position-absolute"
-                  style={{ top: '12px', right: '14px' }}
+                  aria-label="Close enquiry popup"
                   onClick={() => setMascotOpen(false)}
-                />
-                <h5 className="ec-footer-heading mb-3">Enquire Now</h5>
+                  style={{
+                    width: '34px',
+                    height: '34px',
+                    borderRadius: '50%',
+                    border: '1px solid #e5e7eb',
+                    backgroundColor: '#ffffff',
+                    color: '#374151',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    cursor: 'pointer',
+                    flexShrink: 0,
+                    padding: 0,
+                  }}
+                >
+                  <X size={18} />
+                </button>
+              </div>
+
+              <div style={{ padding: '20px 22px', overflowY: 'auto' }}>
                 <form onSubmit={(e) => handleEnquirySubmit(e, 'banner')}>
-                  <div className="mb-2">
+                  <div style={{ marginBottom: '12px' }}>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#374151', marginBottom: '5px' }}>
+                      Full Name / पूरा नाम <span style={{ color: '#dd2b1c' }}>*</span>
+                    </label>
                     <input
                       type="text"
-                      className="form-control"
-                      placeholder="Full Name / पूरा नाम"
+                      placeholder="Enter your full name"
                       value={form.name}
                       onChange={(e) => setForm({ ...form, name: e.target.value })}
                       required
+                      style={{
+                        width: '100%',
+                        height: '42px',
+                        padding: '0 12px',
+                        fontSize: '14px',
+                        color: '#111827',
+                        backgroundColor: '#ffffff',
+                        border: '1px solid #d1d5db',
+                        borderRadius: '8px',
+                        outline: 'none',
+                      }}
                     />
                   </div>
-                  <div className="mb-2">
+                  <div style={{ marginBottom: '12px' }}>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#374151', marginBottom: '5px' }}>
+                      Mobile No / मोबाइल नंबर <span style={{ color: '#dd2b1c' }}>*</span>
+                    </label>
                     <input
                       type="tel"
-                      className="form-control"
-                      placeholder="Mobile No / मोबाइल नंबर"
+                      placeholder="10-digit mobile number"
                       maxLength={10}
                       value={form.phone}
                       onChange={(e) => setForm({ ...form, phone: e.target.value.replace(/[^0-9]/g, '') })}
                       required
+                      style={{
+                        width: '100%',
+                        height: '42px',
+                        padding: '0 12px',
+                        fontSize: '14px',
+                        color: '#111827',
+                        backgroundColor: '#ffffff',
+                        border: '1px solid #d1d5db',
+                        borderRadius: '8px',
+                        outline: 'none',
+                      }}
                     />
                   </div>
-                  <div className="mb-2">
+                  <div style={{ marginBottom: '12px' }}>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#374151', marginBottom: '5px' }}>
+                      Location / लोकेशन <span style={{ color: '#dd2b1c' }}>*</span>
+                    </label>
                     <input
                       type="text"
-                      className="form-control"
-                      placeholder="Location / लोकेशन"
+                      placeholder="Enter your city / location"
                       value={form.location}
                       onChange={(e) => setForm({ ...form, location: e.target.value })}
                       required
+                      style={{
+                        width: '100%',
+                        height: '42px',
+                        padding: '0 12px',
+                        fontSize: '14px',
+                        color: '#111827',
+                        backgroundColor: '#ffffff',
+                        border: '1px solid #d1d5db',
+                        borderRadius: '8px',
+                        outline: 'none',
+                      }}
                     />
                   </div>
-                  <div className="mb-3">
+                  <div style={{ marginBottom: '16px' }}>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#374151', marginBottom: '5px' }}>
+                      Requirement / सिंक से संबंधित जानकारी <span style={{ color: '#dd2b1c' }}>*</span>
+                    </label>
                     <textarea
-                      className="form-control"
                       rows={3}
-                      placeholder="Requirement / सिंक से संबंधित जानकारी"
+                      placeholder="Tell us your sink requirements..."
                       value={form.comment}
                       onChange={(e) => setForm({ ...form, comment: e.target.value })}
                       required
+                      style={{
+                        width: '100%',
+                        padding: '10px 12px',
+                        fontSize: '14px',
+                        color: '#111827',
+                        backgroundColor: '#ffffff',
+                        border: '1px solid #d1d5db',
+                        borderRadius: '8px',
+                        outline: 'none',
+                        resize: 'vertical',
+                      }}
                     />
                   </div>
-                  <button type="submit" className="btn btn-primary w-100" disabled={submitting}>
+                  {statusMsg && (
+                    <div
+                      style={{
+                        padding: '10px 12px',
+                        borderRadius: '8px',
+                        marginBottom: '14px',
+                        fontSize: '13px',
+                        backgroundColor: statusMsg.toLowerCase().includes('thank') ? '#ecfdf5' : '#fef2f2',
+                        color: statusMsg.toLowerCase().includes('thank') ? '#065f46' : '#991b1b',
+                        border: `1px solid ${statusMsg.toLowerCase().includes('thank') ? '#a7f3d0' : '#fecaca'}`,
+                      }}
+                    >
+                      {statusMsg}
+                    </div>
+                  )}
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    style={{
+                      width: '100%',
+                      height: '44px',
+                      borderRadius: '999px',
+                      border: 'none',
+                      backgroundColor: '#dd2b1c',
+                      color: '#ffffff',
+                      fontSize: '13.5px',
+                      fontWeight: 700,
+                      letterSpacing: '0.04em',
+                      textTransform: 'uppercase',
+                      cursor: submitting ? 'not-allowed' : 'pointer',
+                      opacity: submitting ? 0.7 : 1,
+                    }}
+                  >
                     {submitting ? 'Sending...' : 'Submit Enquiry'}
                   </button>
                 </form>
               </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </>
   );
 }

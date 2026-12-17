@@ -57,9 +57,11 @@ export async function getPublicShellData() {
   }));
 
   return {
-    settings: settingsDoc ? { ...defaultSettings, ...settingsDoc, _id: undefined } : defaultSettings,
-    categories,
-    quickLinks: quickLinks.map((q) => ({ ...q, _id: q._id.toString() })),
+    settings: JSON.parse(
+      JSON.stringify(settingsDoc ? { ...defaultSettings, ...settingsDoc, _id: undefined } : defaultSettings)
+    ),
+    categories: JSON.parse(JSON.stringify(categories)),
+    quickLinks: quickLinks.map((q) => ({ ...JSON.parse(JSON.stringify(q)), _id: q._id.toString() })),
   };
 }
 
@@ -124,13 +126,7 @@ export async function getHomepageData() {
     GalleryItem.find({ status: true }).sort({ sort: 1 }).limit(12).lean(),
   ]);
 
-  const serialize = (arr) =>
-    arr.map((item) => ({
-      ...item,
-      _id: item._id.toString(),
-      categoryId: item.categoryId?.toString?.() || item.categoryId,
-      subSubcategoryId: item.subSubcategoryId?.toString?.() || item.subSubcategoryId,
-    }));
+  const serialize = (arr) => JSON.parse(JSON.stringify(arr));
 
   const exclusiveProducts = newArrivalProducts.length > 0 ? newArrivalProducts : fallbackProducts;
 
